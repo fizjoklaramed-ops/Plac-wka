@@ -1,0 +1,1761 @@
+```html
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placówka Opiekuńczo-Rehabilitacyjna - System Zarządzania</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; color: #333; }
+        .navbar { background-color: #2c3e50; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .navbar a { color: white; text-decoration: none; margin-left: 1.5rem; cursor: pointer; }
+        .navbar a:hover { color: #3498db; }
+        .company-info { font-size: 0.9rem; color: #ecf0f1; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 0.5rem 1rem; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; margin-right: 0.5rem; font-size: 0.9rem; }
+        .btn:hover { background-color: #2980b9; }
+        .btn-success { background-color: #27ae60; }
+        .btn-success:hover { background-color: #229954; }
+        .btn-warning { background-color: #f39c12; }
+        .btn-warning:hover { background-color: #e67e22; }
+        .btn-danger { background-color: #e74c3c; }
+        .btn-danger:hover { background-color: #c0392b; }
+        .btn-print { background-color: #9b59b6; }
+        .btn-print:hover { background-color: #8e44ad; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; position: sticky; top: 0; }
+        tr:hover { background-color: #f5f5f5; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+        input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; }
+        .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .col { flex: 1; min-width: 250px; }
+        .badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .badge-active { background-color: #27ae60; color: white; }
+        .badge-inactive { background-color: #e74c3c; color: white; }
+        .badge-lekarz { background-color: #3498db; color: white; }
+        .badge-fizjoterapeuta { background-color: #9b59b6; color: white; }
+        .badge-kierownik { background-color: #e67e22; color: white; }
+        .badge-obecny { background-color: #27ae60; color: white; }
+        .badge-nieobecny { background-color: #e74c3c; color: white; }
+        .badge-choroby { background-color: #f39c12; color: white; }
+        .badge-urlop { background-color: #3498db; color: white; }
+        .badge-inny { background-color: #95a5a6; color: white; }
+        .hidden { display: none; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; max-width: 600px; margin: 50px auto; padding: 2rem; border-radius: 8px; max-height: 80vh; overflow-y: auto; }
+        .close { float: right; font-size: 1.5rem; cursor: pointer; }
+        .therapy-session { background-color: #f8f9fa; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; border-left: 4px solid #3498db; }
+        .attendance-table-container { overflow-x: auto; max-height: 70vh; }
+        .attendance-table { border-collapse: collapse; min-width: 100%; }
+        .attendance-table th { background-color: #2c3e50; color: white; padding: 0.5rem; text-align: center; }
+        .attendance-table td { border: 1px solid #ddd; padding: 0.5rem; text-align: center; }
+        .attendance-table .patient-name { position: sticky; left: 0; background-color: white; font-weight: bold; }
+        .attendance-cell { cursor: pointer; }
+        .attendance-cell:hover { background-color: #e8f4f8; }
+        .attendance-select { width: 100%; padding: 0.25rem; }
+        .month-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .weekday { font-size: 0.8rem; color: #7f8c8d; }
+        .present-bg { background-color: #d4edda; }
+        .absent-bg { background-color: #f8d7da; }
+        .sick-bg { background-color: #fff3cd; }
+        .vacation-bg { background-color: #d1ecf1; }
+        .other-bg { background-color: #e2e3e5; }
+        .stats-box { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .stat-item { background: white; padding: 0.5rem 1rem; border-radius: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .footer { margin-top: 2rem; text-align: center; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+    <nav class="navbar no-print">
+        <div style="font-size: 1.2rem; font-weight: bold;">🏥 System Zarządzania Placówką</div>
+        <div class="company-info" id="companyDisplay"></div>
+        <div>
+            <span id="userDisplay"></span>
+            <a onclick="showView('dashboard')">Panel</a>
+            <a onclick="showView('patients')">Pacjenci</a>
+            <a onclick="showView('therapists')">Terapeuci</a>
+            <a onclick="showView('therapy')">Terapie</a>
+            <a onclick="showView('attendance')">Obecności</a>
+            <a onclick="showView('company')">Dane firmy</a>
+            <a onclick="showView('reports')">Odprawy</a>
+            <a onclick="backup()">💾 Kopia</a>
+            <a onclick="logout()">Wyloguj</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- LOGOWANIE -->
+        <div id="loginView">
+            <div style="max-width: 400px; margin: 100px auto;">
+                <div class="card">
+                    <h2 style="margin-bottom: 1.5rem; text-align: center;">Logowanie</h2>
+                    <div class="form-group">
+                        <label>Login</label>
+                        <input type="text" id="loginUsername" value="admin">
+                    </div>
+                    <div class="form-group">
+                        <label>Hasło</label>
+                        <input type="password" id="loginPassword" value="admin123">
+                    </div>
+                    <button class="btn btn-success" onclick="login()" style="width: 100%;">Zaloguj</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL GŁÓWNY -->
+        <div id="dashboardView" class="hidden">
+            <h1>Panel główny</h1>
+            <div class="row">
+                <div class="col">
+                    <div class="card stats-card">
+                        <h3>Pacjenci</h3>
+                        <p class="stats-number" id="patientCount">0</p>
+                        <a class="btn" onclick="showView('patients')">Lista</a>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stats-card">
+                        <h3>Terapeuci</h3>
+                        <p class="stats-number" id="therapistCount">0</p>
+                        <a class="btn" onclick="showView('therapists')">Lista</a>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card stats-card">
+                        <h3>Terapie</h3>
+                        <p class="stats-number" id="therapyCount">0</p>
+                        <a class="btn" onclick="showView('therapy')">Zobacz</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="card">
+                        <h3>Dzisiejsze obecności</h3>
+                        <div id="todayAttendance"></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <h3>Ostatnie odprawy</h3>
+                        <div id="recentReports"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DANE FIRMY -->
+        <div id="companyView" class="hidden">
+            <h1>Dane firmy</h1>
+            <div class="card">
+                <div class="form-group">
+                    <label>Nazwa</label>
+                    <input type="text" id="companyName" value="Centrum Opieki i Rehabilitacji">
+                </div>
+                <div class="form-group">
+                    <label>Adres</label>
+                    <input type="text" id="companyAddress" value="ul. Zdrowotna 15, Warszawa">
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>NIP</label>
+                            <input type="text" id="companyNip" value="1234567890">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>REGON</label>
+                            <input type="text" id="companyRegon" value="123456789">
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="saveCompanyData()">Zapisz</button>
+            </div>
+        </div>
+
+        <!-- PACIENCI -->
+        <div id="patientsView" class="hidden">
+<!-- W sekcji karty pacjenta, dodaję przycisk Usuń obok innych -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+        <h3>Historia terapii</h3>
+        <div>
+            <button class="btn btn-success" onclick="showAddTherapyModalForPatient()">+ Dodaj terapię</button>
+            <button class="btn btn-print" onclick="printPatientCard()">🖨️ Wydrukuj kartę</button>
+            <button class="btn btn-warning" onclick="showDischargeModal()">📄 Wypisz</button>
+            <button class="btn btn-danger" onclick="deletePatient(currentPatientId)">🗑️ Usuń</button>
+        </div>
+    </div>
+    <div id="patientTherapiesList"></div>
+</div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <h1>Pacjenci</h1>
+                <button class="btn btn-success" onclick="showAddPatientModal()">+ Nowy pacjent</button>
+            </div>
+            <div class="filter-bar">
+                <input type="text" id="patientSearch" class="search-box" placeholder="Szukaj..." onkeyup="filterPatients()">
+                <select id="patientStatusFilter" onchange="filterPatients()">
+                    <option value="wszyscy">Wszyscy</option>
+                    <option value="aktywny">Aktywni</option>
+                    <option value="wypisany">Wypisani</option>
+                </select>
+            </div>
+            <div class="card">
+                <table id="patientsTable"></table>
+            </div>
+        </div>
+
+        <!-- SZCZEGÓŁY PACJENTA -->
+        <div id="patientView" class="hidden">
+            <h1 id="patientName"></h1>
+            <div class="row">
+                <div class="col">
+                    <div class="card" id="patientDetails"></div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <h3>Statystyki</h3>
+                        <p>Liczba terapii: <span id="patientTherapyCount">0</span></p>
+                        <p>Okres: <span id="patientTherapyPeriod"></span></p>
+                        <p>Obecności: <span id="patientAttendanceStats"></span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <h3>Historia terapii</h3>
+                    <div>
+                        <button class="btn btn-success" onclick="showAddTherapyModalForPatient()">+ Dodaj terapię</button>
+                        <button class="btn btn-print" onclick="printPatientCard()">🖨️ Wydrukuj kartę</button>
+                        <button class="btn btn-warning" onclick="showDischargeModal()">📄 Wypisz</button>
+                    </div>
+                </div>
+                <div id="patientTherapiesList"></div>
+            </div>
+            
+            <div class="card">
+                <button class="btn" onclick="showView('patients')">← Powrót</button>
+            </div>
+        </div>
+
+        <!-- TERAPIE -->
+        <div id="therapyView" class="hidden">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <h1>Terapie</h1>
+                <button class="btn btn-success" onclick="showAddTherapyModal()">+ Nowa terapia</button>
+            </div>
+            <div class="filter-bar">
+                <input type="text" id="therapySearch" class="search-box" placeholder="Szukaj pacjenta..." onkeyup="filterTherapies()">
+                <select id="therapyTherapistFilter" onchange="filterTherapies()">
+                    <option value="">Wszyscy terapeuci</option>
+                </select>
+                <input type="date" id="therapyDateFilter" onchange="filterTherapies()">
+            </div>
+            <div class="card">
+                <table id="therapiesTable"></table>
+            </div>
+        </div>
+
+        <!-- TERAPEUCI -->
+        <div id="therapistsView" class="hidden">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <h1>Terapeuci</h1>
+                <button class="btn btn-success" onclick="showAddTherapistModal()">+ Nowy terapeuta</button>
+            </div>
+            <div class="card">
+                <table id="therapistsTable"></table>
+            </div>
+        </div>
+
+        <!-- OBECNOŚCI PACJENTÓW -->
+        <div id="attendanceView" class="hidden">
+            <h1>Obecności podopiecznych</h1>
+            
+            <div class="card">
+                <div class="month-nav">
+                    <button class="btn" onclick="changeMonth(-1)">← Poprzedni miesiąc</button>
+                    <h2 id="currentMonthDisplay"></h2>
+                    <button class="btn" onclick="changeMonth(1)">Następny miesiąc →</button>
+                </div>
+                
+                <div class="stats-box">
+                    <div class="stat-item">📊 Dzisiaj: <span id="todayStats">0/0</span></div>
+                    <div class="stat-item">✅ Obecni: <span id="presentCount">0</span></div>
+                    <div class="stat-item">❌ Nieobecni: <span id="absentCount">0</span></div>
+                    <div class="stat-item">🤒 Chorzy: <span id="sickCount">0</span></div>
+                    <div class="stat-item">🏖️ Urlopy: <span id="vacationCount">0</span></div>
+                </div>
+                
+                <div class="attendance-table-container">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr id="attendanceHeader"></tr>
+                        </thead>
+                        <tbody id="attendanceBody"></tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-success" onclick="saveAllAttendance()">💾 Zapisz wszystkie</button>
+                    <button class="btn btn-print" onclick="printAttendance()">🖨️ Wydrukuj</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ODPRAWY -->
+        <div id="reportsView" class="hidden">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <h1>Odprawy</h1>
+                <button class="btn btn-success" onclick="showView('addReport')">+ Nowa odprawa</button>
+            </div>
+            <div class="card">
+                <table id="reportsTable"></table>
+            </div>
+        </div>
+
+        <!-- NOWA ODPRAWA -->
+        <div id="addReportView" class="hidden">
+            <h1>Nowa odprawa</h1>
+            <div class="card">
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Data</label>
+                            <input type="date" id="reportDate">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Zmiana</label>
+                            <select id="reportShift">
+                                <option value="dzien">Dzień</option>
+                                <option value="noc">Noc</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Dolegliwości</h3>
+                <div id="complaintsContainer"></div>
+                <button class="btn" onclick="addComplaint()">+ Dodaj</button>
+                
+                <h3>Wypisy</h3>
+                <div id="dischargesContainer"></div>
+                <button class="btn" onclick="addDischarge()">+ Dodaj</button>
+                
+                <h3>Przyjęcia</h3>
+                <div id="admissionsContainer"></div>
+                <button class="btn" onclick="addAdmission()">+ Dodaj</button>
+                
+                <div class="form-group">
+                    <label>Uwagi</label>
+                    <textarea id="reportGeneral" rows="3"></textarea>
+                </div>
+                
+                <button class="btn btn-success" onclick="saveReport()">Zapisz</button>
+                <button class="btn" onclick="showView('reports')">Anuluj</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DODAWANIA PACJENTA -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addPatientModal')">&times;</span>
+            <h2>Nowy pacjent</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Imię</label>
+                        <input type="text" id="newPatientName">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Nazwisko</label>
+                        <input type="text" id="newPatientSurname">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>PESEL</label>
+                        <input type="text" id="newPatientPesel">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Data urodzenia</label>
+                        <input type="date" id="newPatientBirth">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Adres</label>
+                <input type="text" id="newPatientAddress">
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="text" id="newPatientPhone">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Pokój</label>
+                        <input type="number" id="newPatientRoom">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Diagnoza</label>
+                <textarea id="newPatientDiagnosis" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Data przyjęcia</label>
+                <input type="date" id="newPatientAdmission">
+            </div>
+            <button class="btn btn-success" onclick="addPatient()">Dodaj</button>
+        </div>
+    </div>
+
+    <!-- MODAL DODAWANIA TERAPII -->
+    <div id="addTherapyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addTherapyModal')">&times;</span>
+            <h2>Nowa terapia</h2>
+            <div class="form-group">
+                <label>Pacjent</label>
+                <select id="therapyPatient"></select>
+            </div>
+            <div class="form-group">
+                <label>Terapeuta</label>
+                <select id="therapyTherapist"></select>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Od</label>
+                        <input type="date" id="therapyDateFrom">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Do</label>
+                        <input type="date" id="therapyDateTo">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Opis zajęć</label>
+                <textarea id="therapyDescription" rows="4" placeholder="Opisz co było robione, ćwiczenia, postępy..."></textarea>
+            </div>
+            <button class="btn btn-success" onclick="addTherapy()">Dodaj</button>
+        </div>
+    </div>
+
+    <!-- MODAL DODAWANIA TERAPEUTY -->
+    <div id="addTherapistModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addTherapistModal')">&times;</span>
+            <h2>Nowy terapeuta</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Login</label>
+                        <input type="text" id="newTherapistLogin">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Hasło</label>
+                        <input type="password" id="newTherapistPassword">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Imię</label>
+                        <input type="text" id="newTherapistName">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Nazwisko</label>
+                        <input type="text" id="newTherapistSurname">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Rola</label>
+                <select id="newTherapistRole" onchange="togglePwzField()">
+                    <option value="fizjoterapeuta">Fizjoterapeuta</option>
+                    <option value="lekarz">Lekarz</option>
+                    <option value="kierownik">Kierownik</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tytuł</label>
+                <input type="text" id="newTherapistTitle" placeholder="np. mgr, lek. med., dr">
+            </div>
+            <div id="pwzFieldGroup" class="form-group">
+                <label>Numer prawa wykonywania zawodu (PWZ)</label>
+                <input type="text" id="newTherapistPwz" placeholder="Wprowadź numer PWZ">
+            </div>
+            <button class="btn btn-success" onclick="addTherapist()">Dodaj terapeutę</button>
+        </div>
+    </div>
+
+    <!-- MODAL WYPISU -->
+    <div id="dischargeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('dischargeModal')">&times;</span>
+            <h2>Wypis pacjenta</h2>
+            <div class="form-group">
+                <label>Data wypisu</label>
+                <input type="date" id="dischargeDate">
+            </div>
+            <div class="form-group">
+                <label>Podsumowanie terapii</label>
+                <textarea id="dischargeSummary" rows="4" placeholder="Podsumowanie postępów, stan pacjenta..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Zalecenia</label>
+                <textarea id="dischargeRecommendations" rows="3" placeholder="Zalecenia na przyszłość..."></textarea>
+            </div>
+            <button class="btn btn-success" onclick="dischargePatient()">Generuj kartę wypisu</button>
+        </div>
+    </div>
+
+    <!-- MODAL EDYCJI OBECNOŚCI -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('attendanceModal')">&times;</span>
+            <h2 id="attendanceModalTitle"></h2>
+            <div class="form-group">
+                <label>Status obecności</label>
+                <select id="attendanceStatus">
+                    <option value="obecny">✅ Obecny</option>
+                    <option value="nieobecny">❌ Nieobecny</option>
+                    <option value="chory">🤒 Chory</option>
+                    <option value="urlop">🏖️ Urlop</option>
+                    <option value="inny">❓ Inny powód</option>
+                </select>
+            </div>
+            <div class="form-group" id="attendanceReasonGroup">
+                <label>Powód nieobecności / Uwagi</label>
+                <textarea id="attendanceReason" rows="2" placeholder="Wpisz powód..."></textarea>
+            </div>
+            <button class="btn btn-success" onclick="saveAttendanceModal()">Zapisz</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DANE ====================
+        let currentUser = null;
+        let currentPatientId = null;
+        let currentAttendanceDate = null;
+        let currentAttendancePatientId = null;
+
+        let companyData = {
+            name: "Centrum Opieki i Rehabilitacji",
+            address: "ul. Zdrowotna 15, Warszawa",
+            nip: "1234567890",
+            regon: "123456789"
+        };
+
+        let users = JSON.parse(localStorage.getItem('users')) || [
+            { id: 1, username: 'admin', password: 'admin123', firstName: 'Admin', lastName: 'System', name: 'Admin System', role: 'kierownik', title: 'mgr' },
+            { id: 2, username: 'anna.nowak', password: 'fizjo123', firstName: 'Anna', lastName: 'Nowak', name: 'Anna Nowak', role: 'fizjoterapeuta', title: 'mgr', pwz: '7654321' },
+            { id: 3, username: 'jan.kowalski', password: 'lekarz123', firstName: 'Jan', lastName: 'Kowalski', name: 'Jan Kowalski', role: 'lekarz', title: 'lek. med.', pwz: '1234567' }
+        ];
+
+        let patients = JSON.parse(localStorage.getItem('patients')) || [
+            { id: 1, firstName: 'Stanisław', lastName: 'Wiśniewski', name: 'Stanisław Wiśniewski', pesel: '45010112345', birth: '1945-01-01', address: 'Warszawa', room: 12, status: 'aktywny', diagnosis: 'Stan po udarze', admission: '2024-01-15' },
+            { id: 2, firstName: 'Maria', lastName: 'Kowalska', name: 'Maria Kowalska', pesel: '52021598765', birth: '1952-02-15', address: 'Warszawa', room: 8, status: 'aktywny', diagnosis: 'Choroba Parkinsona', admission: '2024-02-01' },
+            { id: 3, firstName: 'Jan', lastName: 'Nowak', name: 'Jan Nowak', pesel: '38031054321', birth: '1938-03-10', address: 'Warszawa', room: 5, status: 'aktywny', diagnosis: 'Po operacji biodra', admission: '2024-02-20' },
+            { id: 4, firstName: 'Zofia', lastName: 'Kamińska', name: 'Zofia Kamińska', pesel: '40122567890', birth: '1940-12-25', address: 'Warszawa', room: 10, status: 'aktywny', diagnosis: 'Zwyrodnienie stawów', admission: '2024-03-01' }
+        ];
+
+        let therapies = JSON.parse(localStorage.getItem('therapies')) || [
+            { id: 1, patientId: 1, therapistId: 2, therapistName: 'Anna Nowak', therapistTitle: 'mgr', therapistPwz: '7654321', dateFrom: '2024-03-01', dateTo: '2024-03-05', description: 'Ćwiczenia bierne i czynne, nauka siadania' },
+            { id: 2, patientId: 1, therapistId: 2, therapistName: 'Anna Nowak', therapistTitle: 'mgr', therapistPwz: '7654321', dateFrom: '2024-03-06', dateTo: '2024-03-10', description: 'Nauka chodu, ćwiczenia równoważne' },
+            { id: 3, patientId: 2, therapistId: 2, therapistName: 'Anna Nowak', therapistTitle: 'mgr', therapistPwz: '7654321', dateFrom: '2024-03-01', dateTo: '2024-03-07', description: 'Terapia zajęciowa, ćwiczenia manualne' }
+        ];
+
+        let reports = JSON.parse(localStorage.getItem('reports')) || [];
+        
+        // Obecności pacjentów: { patientId, date, status, reason }
+        let attendances = JSON.parse(localStorage.getItem('attendances')) || [];
+
+        // ==================== FUNKCJE POMOCNICZE ====================
+        function saveAll() {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('patients', JSON.stringify(patients));
+            localStorage.setItem('therapies', JSON.stringify(therapies));
+            localStorage.setItem('reports', JSON.stringify(reports));
+            localStorage.setItem('attendances', JSON.stringify(attendances));
+            localStorage.setItem('companyData', JSON.stringify(companyData));
+        }
+
+        function formatDate(date) {
+            if (!date) return '';
+            return new Date(date).toLocaleDateString('pl-PL');
+        }
+
+        function formatDateISO(date) {
+            if (!date) return '';
+            const d = new Date(date);
+            return d.toISOString().split('T')[0];
+        }
+
+        function togglePwzField() {
+            const role = document.getElementById('newTherapistRole').value;
+            const pwzGroup = document.getElementById('pwzFieldGroup');
+            if (role === 'kierownik') {
+                pwzGroup.style.display = 'none';
+            } else {
+                pwzGroup.style.display = 'block';
+            }
+        }
+
+        function getAttendanceStatusText(status) {
+            const statusMap = {
+                'obecny': '✅ Obecny',
+                'nieobecny': '❌ Nieobecny',
+                'chory': '🤒 Chory',
+                'urlop': '🏖️ Urlop',
+                'inny': '❓ Inny'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getAttendanceClass(status) {
+            const classMap = {
+                'obecny': 'present-bg',
+                'nieobecny': 'absent-bg',
+                'chory': 'sick-bg',
+                'urlop': 'vacation-bg',
+                'inny': 'other-bg'
+            };
+            return classMap[status] || '';
+        }
+
+        // ==================== LOGOWANIE ====================
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('userDisplay').innerText = `Witaj, ${user.name} (${user.role})`;
+                showView('dashboard');
+                updateDashboard();
+            } else {
+                alert('Nieprawidłowy login lub hasło');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showView('login');
+        }
+
+        // ==================== WIDOKI ====================
+        function showView(view) {
+            const views = ['login', 'dashboard', 'patients', 'patient', 'therapy', 'therapists', 'attendance', 'company', 'reports', 'addReport'];
+            views.forEach(v => {
+                const el = document.getElementById(v + 'View');
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(view + 'View').classList.remove('hidden');
+            
+            if (view === 'dashboard') updateDashboard();
+            if (view === 'patients') showPatients();
+            if (view === 'therapy') {
+                updateTherapistFilter();
+                showTherapies();
+            }
+            if (view === 'therapists') showTherapists();
+            if (view === 'attendance') {
+                currentAttendanceDate = new Date();
+                renderAttendanceTable();
+            }
+            if (view === 'reports') showReports();
+            if (view === 'company') loadCompanyData();
+        }
+
+        // ==================== MODALE ====================
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function showAddPatientModal() {
+            document.getElementById('addPatientModal').style.display = 'block';
+            document.getElementById('newPatientAdmission').value = new Date().toISOString().split('T')[0];
+        }
+
+        function showAddTherapistModal() {
+            document.getElementById('addTherapistModal').style.display = 'block';
+            togglePwzField();
+        }
+
+        function showAddTherapyModal() {
+            document.getElementById('addTherapyModal').style.display = 'block';
+            updateTherapySelects();
+            document.getElementById('therapyDateFrom').value = new Date().toISOString().split('T')[0];
+            document.getElementById('therapyDateTo').value = new Date().toISOString().split('T')[0];
+        }
+
+        function showAddTherapyModalForPatient() {
+            showAddTherapyModal();
+            setTimeout(() => {
+                document.getElementById('therapyPatient').value = currentPatientId;
+            }, 100);
+        }
+
+        function showDischargeModal() {
+            document.getElementById('dischargeModal').style.display = 'block';
+            document.getElementById('dischargeDate').value = new Date().toISOString().split('T')[0];
+            
+            const patientTherapies = therapies.filter(t => t.patientId === currentPatientId);
+            let summary = '';
+            patientTherapies.forEach(t => {
+                summary += `Okres ${formatDate(t.dateFrom)}-${formatDate(t.dateTo)}: ${t.description}\n`;
+            });
+            document.getElementById('dischargeSummary').value = summary;
+        }
+
+        function showAttendanceModal(patientId, date) {
+            currentAttendancePatientId = patientId;
+            currentAttendanceDate = date;
+            
+            const patient = patients.find(p => p.id === patientId);
+            document.getElementById('attendanceModalTitle').innerText = 
+                `Obecność: ${patient.name} - ${formatDate(date)}`;
+            
+            const existing = attendances.find(a => a.patientId === patientId && a.date === date);
+            
+            if (existing) {
+                document.getElementById('attendanceStatus').value = existing.status;
+                document.getElementById('attendanceReason').value = existing.reason || '';
+            } else {
+                document.getElementById('attendanceStatus').value = 'obecny';
+                document.getElementById('attendanceReason').value = '';
+            }
+            
+            document.getElementById('attendanceModal').style.display = 'block';
+        }
+
+        function saveAttendanceModal() {
+            const status = document.getElementById('attendanceStatus').value;
+            const reason = document.getElementById('attendanceReason').value;
+            
+            const index = attendances.findIndex(a => 
+                a.patientId === currentAttendancePatientId && a.date === currentAttendanceDate);
+            
+            if (index >= 0) {
+                attendances[index].status = status;
+                attendances[index].reason = reason;
+            } else {
+                attendances.push({
+                    patientId: currentAttendancePatientId,
+                    date: currentAttendanceDate,
+                    status: status,
+                    reason: reason
+                });
+            }
+            
+            saveAll();
+            closeModal('attendanceModal');
+            renderAttendanceTable();
+            updateDashboard();
+        }
+
+        // ==================== PANEL ====================
+        function updateDashboard() {
+            document.getElementById('patientCount').innerText = patients.filter(p => p.status === 'aktywny').length;
+            document.getElementById('therapistCount').innerText = users.length;
+            document.getElementById('therapyCount').innerText = therapies.length;
+            
+            const today = formatDateISO(new Date());
+            const todayAttendances = attendances.filter(a => a.date === today);
+            const activePatients = patients.filter(p => p.status === 'aktywny');
+            
+            let todayHtml = '<table><tr><th>Pacjent</th><th>Status</th></tr>';
+            activePatients.forEach(p => {
+                const att = todayAttendances.find(a => a.patientId === p.id);
+                const status = att ? getAttendanceStatusText(att.status) : '❓ Brak';
+                todayHtml += `<tr><td>${p.name}</td><td>${status}</td></tr>`;
+            });
+            todayHtml += '</table>';
+            document.getElementById('todayAttendance').innerHTML = todayHtml;
+            
+            let recentReports = '';
+            reports.slice(-3).reverse().forEach(r => {
+                recentReports += `<div class="therapy-session">${formatDate(r.date)} - ${r.author}</div>`;
+            });
+            document.getElementById('recentReports').innerHTML = recentReports || '<p>Brak odpraw</p>';
+        }
+
+        // ==================== FIRMA ====================
+        function loadCompanyData() {
+            document.getElementById('companyName').value = companyData.name;
+            document.getElementById('companyAddress').value = companyData.address;
+            document.getElementById('companyNip').value = companyData.nip;
+            document.getElementById('companyRegon').value = companyData.regon;
+            document.getElementById('companyDisplay').innerHTML = `${companyData.name}<br>${companyData.address}`;
+        }
+
+        function saveCompanyData() {
+            companyData = {
+                name: document.getElementById('companyName').value,
+                address: document.getElementById('companyAddress').value,
+                nip: document.getElementById('companyNip').value,
+                regon: document.getElementById('companyRegon').value
+            };
+            saveAll();
+            loadCompanyData();
+            alert('Dane firmy zapisane');
+        }
+
+        // ==================== PACIENCI ====================
+        function showPatients() {
+            let html = '<tr><th>ID</th><th>Pacjent</th><th>PESEL</th><th>Pokój</th><th>Status</th><th>Akcje</th></tr>';
+            patients.forEach(p => {
+                html += `<tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.pesel || '-'}</td>
+                    <td>${p.room || '-'}</td>
+                    <td><span class="badge ${p.status === 'aktywny' ? 'badge-active' : 'badge-inactive'}">${p.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="showPatient(${p.id})">Karta</button>
+                        ${p.status === 'aktywny' ? `<button class="btn btn-warning" onclick="showDischargeModalForPatient(${p.id})">Wypisz</button>` : ''}
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('patientsTable').innerHTML = html;
+        }
+
+        function filterPatients() {
+            const search = document.getElementById('patientSearch').value.toLowerCase();
+            const status = document.getElementById('patientStatusFilter').value;
+            let html = '<tr><th>ID</th><th>Pacjent</th><th>PESEL</th><th>Pokój</th><th>Status</th><th>Akcje</th></tr>';
+            patients.forEach(p => {
+                if (status !== 'wszyscy' && p.status !== status) return;
+                if (search && !p.name.toLowerCase().includes(search) && !(p.pesel && p.pesel.includes(search))) return;
+                html += `<tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.pesel || '-'}</td>
+                    <td>${p.room || '-'}</td>
+                    <td><span class="badge ${p.status === 'aktywny' ? 'badge-active' : 'badge-inactive'}">${p.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="showPatient(${p.id})">Karta</button>
+                        ${p.status === 'aktywny' ? `<button class="btn btn-warning" onclick="showDischargeModalForPatient(${p.id})">Wypisz</button>` : ''}
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('patientsTable').innerHTML = html;
+        }
+
+        function showPatient(id) {
+            currentPatientId = id;
+            const p = patients.find(p => p.id === id);
+            document.getElementById('patientName').innerText = p.name;
+            
+            let details = `
+                <p><strong>PESEL:</strong> ${p.pesel || '-'}</p>
+                <p><strong>Data urodzenia:</strong> ${formatDate(p.birth)}</p>
+                <p><strong>Adres:</strong> ${p.address || '-'}</p>
+                <p><strong>Telefon:</strong> ${p.phone || '-'}</p>
+                <p><strong>Pokój:</strong> ${p.room || '-'}</p>
+                <p><strong>Data przyjęcia:</strong> ${formatDate(p.admission)}</p>
+                <p><strong>Diagnoza:</strong> ${p.diagnosis || '-'}</p>
+            `;
+            document.getElementById('patientDetails').innerHTML = details;
+            
+            const patientTherapies = therapies.filter(t => t.patientId === id);
+            document.getElementById('patientTherapyCount').innerText = patientTherapies.length;
+            
+            if (patientTherapies.length > 0) {
+                const first = patientTherapies[0].dateFrom;
+                const last = patientTherapies[patientTherapies.length-1].dateTo;
+                document.getElementById('patientTherapyPeriod').innerText = `${formatDate(first)} - ${formatDate(last)}`;
+            } else {
+                document.getElementById('patientTherapyPeriod').innerText = 'Brak terapii';
+            }
+            
+            const patientAttendances = attendances.filter(a => a.patientId === id);
+            const present = patientAttendances.filter(a => a.status === 'obecny').length;
+            const absent = patientAttendances.filter(a => a.status === 'nieobecny').length;
+            const sick = patientAttendances.filter(a => a.status === 'chory').length;
+            const vacation = patientAttendances.filter(a => a.status === 'urlop').length;
+            document.getElementById('patientAttendanceStats').innerHTML = 
+                `✅ ${present} | ❌ ${absent} | 🤒 ${sick} | 🏖️ ${vacation}`;
+            
+            let list = '';
+            patientTherapies.forEach(t => {
+                list += `<div class="therapy-session">
+                    <h4>${formatDate(t.dateFrom)} - ${formatDate(t.dateTo)}</h4>
+                    <p><strong>Terapeuta:</strong> ${t.therapistName} (${t.therapistTitle || ''}) ${t.therapistPwz ? 'PWZ: ' + t.therapistPwz : ''}</p>
+                    <p><strong>Opis:</strong> ${t.description}</p>
+                </div>`;
+            });
+            document.getElementById('patientTherapiesList').innerHTML = list || '<p>Brak terapii</p>';
+            
+            showView('patient');
+        }
+
+        function showDischargeModalForPatient(id) {
+            currentPatientId = id;
+            showDischargeModal();
+        }
+
+        function addPatient() {
+            const firstName = document.getElementById('newPatientName').value;
+            const lastName = document.getElementById('newPatientSurname').value;
+            if (!firstName || !lastName) {
+                alert('Imię i nazwisko są wymagane');
+                return;
+            }
+            
+            const patient = {
+                id: patients.length > 0 ? Math.max(...patients.map(p => p.id)) + 1 : 1,
+                firstName: firstName,
+                lastName: lastName,
+                name: firstName + ' ' + lastName,
+                pesel: document.getElementById('newPatientPesel').value,
+                birth: document.getElementById('newPatientBirth').value,
+                address: document.getElementById('newPatientAddress').value,
+                phone: document.getElementById('newPatientPhone').value,
+                room: document.getElementById('newPatientRoom').value,
+                status: 'aktywny',
+                diagnosis: document.getElementById('newPatientDiagnosis').value,
+                admission: document.getElementById('newPatientAdmission').value || new Date().toISOString().split('T')[0]
+            };
+            patients.push(patient);
+            saveAll();
+            closeModal('addPatientModal');
+            showPatients();
+            alert('Pacjent dodany');
+        }
+
+        // ==================== TERAPIE ====================
+        function updateTherapySelects() {
+            let patientOptions = '<option value="">-- Wybierz --</option>';
+            patients.filter(p => p.status === 'aktywny').forEach(p => {
+                patientOptions += `<option value="${p.id}">${p.name} (pok. ${p.room})</option>`;
+            });
+            document.getElementById('therapyPatient').innerHTML = patientOptions;
+            
+            let therapistOptions = '<option value="">-- Wybierz --</option>';
+            users.filter(u => u.role === 'fizjoterapeuta' || u.role === 'lekarz').forEach(u => {
+                therapistOptions += `<option value="${u.id}">${u.name} (${u.title || ''})</option>`;
+            });
+            document.getElementById('therapyTherapist').innerHTML = therapistOptions;
+        }
+
+        function updateTherapistFilter() {
+            let options = '<option value="">Wszyscy terapeuci</option>';
+            users.forEach(u => {
+                options += `<option value="${u.id}">${u.name}</option>`;
+            });
+            document.getElementById('therapyTherapistFilter').innerHTML = options;
+        }
+
+        function addTherapy() {
+            const patientId = parseInt(document.getElementById('therapyPatient').value);
+            const therapistId = parseInt(document.getElementById('therapyTherapist').value);
+            const dateFrom = document.getElementById('therapyDateFrom').value;
+            const dateTo = document.getElementById('therapyDateTo').value;
+            const description = document.getElementById('therapyDescription').value;
+            
+            if (!patientId || !therapistId || !dateFrom || !dateTo || !description) {
+                alert('Wszystkie pola są wymagane');
+                return;
+            }
+            
+            const therapist = users.find(u => u.id === therapistId);
+            
+            const therapy = {
+                id: therapies.length > 0 ? Math.max(...therapies.map(t => t.id)) + 1 : 1,
+                patientId: patientId,
+                therapistId: therapistId,
+                therapistName: therapist.name,
+                therapistTitle: therapist.title,
+                therapistPwz: therapist.pwz,
+                dateFrom: dateFrom,
+                dateTo: dateTo,
+                description: description
+            };
+            
+            therapies.push(therapy);
+            saveAll();
+            closeModal('addTherapyModal');
+            
+            if (document.getElementById('patientView').classList.contains('hidden')) {
+                showTherapies();
+            } else {
+                showPatient(currentPatientId);
+            }
+        }
+
+        function showTherapies() {
+            let html = '<tr><th>Pacjent</th><th>Terapeuta</th><th>Okres</th><th>Opis</th><th>Akcje</th></tr>';
+            therapies.forEach(t => {
+                const p = patients.find(pat => pat.id === t.patientId);
+                html += `<tr>
+                    <td>${p ? p.name : ''}</td>
+                    <td>${t.therapistName}</td>
+                    <td>${formatDate(t.dateFrom)} - ${formatDate(t.dateTo)}</td>
+                    <td>${t.description.substring(0, 50)}${t.description.length > 50 ? '...' : ''}</td>
+                    <td>
+                        <button class="btn" onclick="showPatient(${t.patientId})">Karta</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('therapiesTable').innerHTML = html;
+        }
+
+        function filterTherapies() {
+            const search = document.getElementById('therapySearch').value.toLowerCase();
+            const therapistId = document.getElementById('therapyTherapistFilter').value;
+            const date = document.getElementById('therapyDateFilter').value;
+            
+            let html = '<tr><th>Pacjent</th><th>Terapeuta</th><th>Okres</th><th>Opis</th><th>Akcje</th></tr>';
+            therapies.forEach(t => {
+                const p = patients.find(pat => pat.id === t.patientId);
+                if (!p) return;
+                
+                if (therapistId && t.therapistId != therapistId) return;
+                if (date && !(t.dateFrom <= date && t.dateTo >= date)) return;
+                if (search && !p.name.toLowerCase().includes(search)) return;
+                
+                html += `<tr>
+                    <td>${p.name}</td>
+                    <td>${t.therapistName}</td>
+                    <td>${formatDate(t.dateFrom)} - ${formatDate(t.dateTo)}</td>
+                    <td>${t.description.substring(0, 50)}${t.description.length > 50 ? '...' : ''}</td>
+                    <td>
+                        <button class="btn" onclick="showPatient(${t.patientId})">Karta</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('therapiesTable').innerHTML = html;
+        }
+
+        // ==================== TERAPEUCI ====================
+        function showTherapists() {
+            let html = '<tr><th>ID</th><th>Imię i nazwisko</th><th>Rola</th><th>Tytuł</th><th>PWZ</th><th>Akcje</th></tr>';
+            users.forEach(u => {
+                html += `<tr>
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                    <td>${u.title || '-'}</td>
+                    <td>${u.pwz || '-'}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteTherapist(${u.id})">Usuń</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('therapistsTable').innerHTML = html;
+        }
+
+        function deleteTherapist(id) {
+            if (id === currentUser?.id) {
+                alert('Nie możesz usunąć samego siebie');
+                return;
+            }
+            if (confirm('Czy na pewno usunąć tego terapeutę?')) {
+                users = users.filter(u => u.id !== id);
+                saveAll();
+                showTherapists();
+            }
+        }
+
+        function addTherapist() {
+            const login = document.getElementById('newTherapistLogin').value;
+            const password = document.getElementById('newTherapistPassword').value;
+            const firstName = document.getElementById('newTherapistName').value;
+            const lastName = document.getElementById('newTherapistSurname').value;
+            const role = document.getElementById('newTherapistRole').value;
+            const title = document.getElementById('newTherapistTitle').value;
+            const pwz = document.getElementById('newTherapistPwz').value;
+            
+            if (!login || !password || !firstName || !lastName) {
+                alert('Login, hasło, imię i nazwisko są wymagane');
+                return;
+            }
+            
+            if (users.some(u => u.username === login)) {
+                alert('Login już istnieje');
+                return;
+            }
+            
+            const therapist = {
+                id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                username: login,
+                password: password,
+                firstName: firstName,
+                lastName: lastName,
+                name: firstName + ' ' + lastName,
+                role: role,
+                title: title,
+                pwz: role !== 'kierownik' ? pwz : undefined
+            };
+            
+            users.push(therapist);
+            saveAll();
+            closeModal('addTherapistModal');
+            showTherapists();
+            alert('Terapeuta dodany');
+        }
+
+        // ==================== OBECNOŚCI ====================
+        let currentMonth = new Date();
+
+        function changeMonth(delta) {
+            currentMonth.setMonth(currentMonth.getMonth() + delta);
+            renderAttendanceTable();
+        }
+
+        function renderAttendanceTable() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            
+            document.getElementById('currentMonthDisplay').innerText = 
+                firstDay.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+            
+            // Nagłówki dni
+            let headerHtml = '<th>Pacjent</th>';
+            const days = [];
+            for (let d = 1; d <= lastDay.getDate(); d++) {
+                const date = new Date(year, month, d);
+                const dayName = date.toLocaleDateString('pl-PL', { weekday: 'short' });
+                headerHtml += `<th>${d}<br><span class="weekday">${dayName}</span></th>`;
+                days.push(formatDateISO(date));
+            }
+            document.getElementById('attendanceHeader').innerHTML = headerHtml;
+            
+            // Wiersze dla pacjentów
+            let bodyHtml = '';
+            const activePatients = patients.filter(p => p.status === 'aktywny');
+            
+            let presentCount = 0, absentCount = 0, sickCount = 0, vacationCount = 0;
+            const today = formatDateISO(new Date());
+            
+            activePatients.forEach(patient => {
+                bodyHtml += '<tr>';
+                bodyHtml += `<td class="patient-name">${patient.name} (pok. ${patient.room})</td>`;
+                
+                days.forEach(date => {
+                    const attendance = attendances.find(a => a.patientId === patient.id && a.date === date);
+                    const status = attendance ? attendance.status : 'brak';
+                    const statusClass = getAttendanceClass(attendance?.status);
+                    
+                    if (date === today && attendance?.status === 'obecny') presentCount++;
+                    if (date === today && attendance?.status === 'nieobecny') absentCount++;
+                    if (date === today && attendance?.status === 'chory') sickCount++;
+                    if (date === today && attendance?.status === 'urlop') vacationCount++;
+                    
+                    let displayText = '';
+                    if (attendance) {
+                        if (attendance.status === 'obecny') displayText = '✅';
+                        else if (attendance.status === 'nieobecny') displayText = '❌';
+                        else if (attendance.status === 'chory') displayText = '🤒';
+                        else if (attendance.status === 'urlop') displayText = '🏖️';
+                        else if (attendance.status === 'inny') displayText = '❓';
+                    } else {
+                        displayText = '⬜';
+                    }
+                    
+                    bodyHtml += `<td class="attendance-cell ${statusClass}" onclick="showAttendanceModal(${patient.id}, '${date}')" title="${attendance?.reason || ''}">${displayText}</td>`;
+                });
+                
+                bodyHtml += '</tr>';
+            });
+            
+            document.getElementById('attendanceBody').innerHTML = bodyHtml;
+            
+            // Aktualizuj statystyki
+            document.getElementById('todayStats').innerText = `${presentCount + absentCount + sickCount + vacationCount}/${activePatients.length}`;
+            document.getElementById('presentCount').innerText = presentCount;
+            document.getElementById('absentCount').innerText = absentCount;
+            document.getElementById('sickCount').innerText = sickCount;
+            document.getElementById('vacationCount').innerText = vacationCount;
+        }
+
+        function saveAllAttendance() {
+            saveAll();
+            alert('Wszystkie obecności zapisane');
+        }
+
+        function printAttendance() {
+            const printWindow = window.open('', '_blank');
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            const monthName = new Date(year, month, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+            
+            let tableHtml = '<table border="1" style="border-collapse: collapse; width: 100%;">';
+            
+            // Nagłówki
+            tableHtml += '<tr><th style="padding: 8px;">Pacjent</th>';
+            for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
+                tableHtml += `<th style="padding: 8px;">${d}</th>`;
+            }
+            tableHtml += '</tr>';
+            
+            // Dane
+            patients.filter(p => p.status === 'aktywny').forEach(patient => {
+                tableHtml += '<tr>';
+                tableHtml += `<td style="padding: 8px;">${patient.name}</td>`;
+                
+                for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
+                    const date = formatDateISO(new Date(year, month, d));
+                    const attendance = attendances.find(a => a.patientId === patient.id && a.date === date);
+                    
+                    let symbol = '';
+                    if (attendance) {
+                        if (attendance.status === 'obecny') symbol = '✓';
+                        else if (attendance.status === 'nieobecny') symbol = '✗';
+                        else if (attendance.status === 'chory') symbol = 'C';
+                        else if (attendance.status === 'urlop') symbol = 'U';
+                        else symbol = '?';
+                    } else {
+                        symbol = '';
+                    }
+                    
+                    tableHtml += `<td style="padding: 8px; text-align: center;">${symbol}</td>`;
+                }
+                
+                tableHtml += '</tr>';
+            });
+            
+            tableHtml += '</table>';
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Lista obecności - ${monthName}</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; margin: 2cm; }
+                        h1 { text-align: center; }
+                        .header { text-align: center; margin-bottom: 30pt; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #000; padding: 4px; text-align: center; }
+                        th { background-color: #f2f2f2; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>LISTA OBECNOŚCI</h1>
+                        <p><strong>${companyData.name}</strong></p>
+                        <p>${companyData.address}</p>
+                        <p>Miesiąc: ${monthName}</p>
+                    </div>
+                    ${tableHtml}
+                    <div style="margin-top: 30pt;">
+                        <p>✓ - obecny, ✗ - nieobecny, C - chory, U - urlop</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ==================== ODPRAWY ====================
+        function showReports() {
+            let html = '<tr><th>Data</th><th>Zmiana</th><th>Autor</th><th>Dolegliwości</th><th>Wypisy</th><th>Przyjęcia</th><th>Akcje</th></tr>';
+            reports.forEach(r => {
+                html += `<tr>
+                    <td>${formatDate(r.date)}</td>
+                    <td>${r.shift}</td>
+                    <td>${r.author}</td>
+                    <td>${r.complaints ? r.complaints.length : 0}</td>
+                    <td>${r.discharges ? r.discharges.length : 0}</td>
+                    <td>${r.admissions ? r.admissions.length : 0}</td>
+                    <td>
+                        <button class="btn btn-print" onclick="printReport(${r.id})">🖨️ Wydrukuj</button>
+                        <button class="btn btn-danger" onclick="deleteReport(${r.id})">Usuń</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('reportsTable').innerHTML = html;
+        }
+
+        function initReportForm() {
+            document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('complaintsContainer').innerHTML = getComplaintTemplate();
+            document.getElementById('dischargesContainer').innerHTML = getDischargeTemplate();
+            document.getElementById('admissionsContainer').innerHTML = getAdmissionTemplate();
+        }
+
+        function getComplaintTemplate() {
+            let options = patients.filter(p => p.status === 'aktywny').map(p => 
+                `<option value="${p.id}">${p.name} (pok. ${p.room})</option>`
+            ).join('');
+            
+            return `<div class="dynamic-field" style="background: #f8f9fa; padding: 1rem; margin-bottom: 0.5rem; border-radius: 4px;">
+                <select class="complaintPatient" style="width: 100%; margin-bottom: 0.5rem;">${options}</select>
+                <textarea class="complaintDesc" placeholder="Opis dolegliwości" rows="2" style="width: 100%;"></textarea>
+                <button class="btn btn-danger" onclick="this.parentElement.remove()">Usuń</button>
+            </div>`;
+        }
+
+        function getDischargeTemplate() {
+            let options = patients.filter(p => p.status === 'aktywny').map(p => 
+                `<option value="${p.id}">${p.name}</option>`
+            ).join('');
+            
+            return `<div class="dynamic-field" style="background: #f8f9fa; padding: 1rem; margin-bottom: 0.5rem; border-radius: 4px;">
+                <select class="dischargePatient" style="width: 100%; margin-bottom: 0.5rem;">${options}</select>
+                <textarea class="dischargeDesc" placeholder="Uwagi do wypisu" rows="2" style="width: 100%;"></textarea>
+                <button class="btn btn-danger" onclick="this.parentElement.remove()">Usuń</button>
+            </div>`;
+        }
+
+        function getAdmissionTemplate() {
+            return `<div class="dynamic-field" style="background: #f8f9fa; padding: 1rem; margin-bottom: 0.5rem; border-radius: 4px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <input type="text" class="admissionName" placeholder="Imię">
+                    <input type="text" class="admissionSurname" placeholder="Nazwisko">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <input type="time" class="admissionTime">
+                    <input type="text" class="admissionNotes" placeholder="Uwagi">
+                </div>
+                <button class="btn btn-danger" onclick="this.parentElement.remove()">Usuń</button>
+            </div>`;
+        }
+
+        function addComplaint() {
+            document.getElementById('complaintsContainer').innerHTML += getComplaintTemplate();
+        }
+
+        function addDischarge() {
+            document.getElementById('dischargesContainer').innerHTML += getDischargeTemplate();
+        }
+
+        function addAdmission() {
+            document.getElementById('admissionsContainer').innerHTML += getAdmissionTemplate();
+        }
+
+        function saveReport() {
+            const complaints = [];
+            document.querySelectorAll('.complaintPatient').forEach((select, index) => {
+                const desc = document.querySelectorAll('.complaintDesc')[index];
+                if (select.value && desc.value) {
+                    complaints.push({
+                        patientId: parseInt(select.value),
+                        text: desc.value
+                    });
+                }
+            });
+            
+            const discharges = [];
+            document.querySelectorAll('.dischargePatient').forEach((select, index) => {
+                const desc = document.querySelectorAll('.dischargeDesc')[index];
+                if (select.value && desc.value) {
+                    discharges.push({
+                        patientId: parseInt(select.value),
+                        text: desc.value
+                    });
+                    
+                    const patient = patients.find(p => p.id === parseInt(select.value));
+                    if (patient) {
+                        patient.status = 'wypisany';
+                        patient.dischargeDate = document.getElementById('reportDate').value;
+                    }
+                }
+            });
+            
+            const admissions = [];
+            document.querySelectorAll('.admissionName').forEach((name, index) => {
+                const surname = document.querySelectorAll('.admissionSurname')[index];
+                const time = document.querySelectorAll('.admissionTime')[index];
+                const notes = document.querySelectorAll('.admissionNotes')[index];
+                if (name.value && surname.value) {
+                    admissions.push({
+                        firstName: name.value,
+                        lastName: surname.value,
+                        time: time.value,
+                        notes: notes.value
+                    });
+                }
+            });
+            
+            const report = {
+                id: Date.now(),
+                date: document.getElementById('reportDate').value,
+                shift: document.getElementById('reportShift').value,
+                author: currentUser.name,
+                complaints: complaints,
+                discharges: discharges,
+                admissions: admissions,
+                general: document.getElementById('reportGeneral').value
+            };
+            
+            reports.push(report);
+            saveAll();
+            alert('Odprawa zapisana');
+            showView('reports');
+        }
+
+        function deleteReport(id) {
+            if (confirm('Czy na pewno usunąć tę odprawę?')) {
+                reports = reports.filter(r => r.id !== id);
+                saveAll();
+                showReports();
+            }
+        }
+
+        function printReport(id) {
+            const report = reports.find(r => r.id === id);
+            if (!report) return;
+            
+            const printWindow = window.open('', '_blank');
+            let complaintsHtml = '';
+            if (report.complaints && report.complaints.length > 0) {
+                report.complaints.forEach(c => {
+                    const p = patients.find(pat => pat.id === c.patientId);
+                    complaintsHtml += `<p><strong>${p ? p.name : ''}:</strong> ${c.text}</p>`;
+                });
+            } else {
+                complaintsHtml = '<p>Brak</p>';
+            }
+            
+            let dischargesHtml = '';
+            if (report.discharges && report.discharges.length > 0) {
+                report.discharges.forEach(d => {
+                    const p = patients.find(pat => pat.id === d.patientId);
+                    dischargesHtml += `<p><strong>${p ? p.name : ''}:</strong> ${d.text}</p>`;
+                });
+            } else {
+                dischargesHtml = '<p>Brak</p>';
+            }
+            
+            let admissionsHtml = '';
+            if (report.admissions && report.admissions.length > 0) {
+                report.admissions.forEach(a => {
+                    admissionsHtml += `<p><strong>${a.firstName} ${a.lastName}:</strong> ${a.time || ''} ${a.notes || ''}</p>`;
+                });
+            } else {
+                admissionsHtml = '<p>Brak</p>';
+            }
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Odprawa - ${formatDate(report.date)}</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; margin: 2cm; }
+                        h1 { text-align: center; }
+                        .header { text-align: center; margin-bottom: 30pt; }
+                        .section { margin: 20pt 0; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>ODPRAWA</h1>
+                        <p><strong>${companyData.name}</strong></p>
+                        <p>${companyData.address}</p>
+                        <p>Data: ${formatDate(report.date)} | Zmiana: ${report.shift}</p>
+                        <p>Autor: ${report.author}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>DOLEGLIWOŚCI</h2>
+                        ${complaintsHtml}
+                    </div>
+                    
+                    <div class="section">
+                        <h2>WYPISY</h2>
+                        ${dischargesHtml}
+                    </div>
+                    
+                    <div class="section">
+                        <h2>PRZYJĘCIA</h2>
+                        ${admissionsHtml}
+                    </div>
+                    
+                    <div class="section">
+                        <h2>UWAGI</h2>
+                        <p>${report.general || 'Brak'}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ==================== WYDRUKI ====================
+        function printPatientCard() {
+            const patient = patients.find(p => p.id === currentPatientId);
+            if (!patient) return;
+            
+            const patientTherapies = therapies.filter(t => t.patientId === currentPatientId);
+            const patientAttendances = attendances.filter(a => a.patientId === currentPatientId);
+            
+            let therapiesHtml = '';
+            patientTherapies.forEach(t => {
+                therapiesHtml += `
+                    <div style="margin: 10pt 0; padding: 5pt; border: 1px solid #ccc;">
+                        <p><strong>Okres:</strong> ${formatDate(t.dateFrom)} - ${formatDate(t.dateTo)}</p>
+                        <p><strong>Terapeuta:</strong> ${t.therapistName} (${t.therapistTitle || ''}) ${t.therapistPwz ? 'PWZ: ' + t.therapistPwz : ''}</p>
+                        <p><strong>Opis:</strong> ${t.description}</p>
+                    </div>
+                `;
+            });
+            
+            let attendanceStats = '';
+            const present = patientAttendances.filter(a => a.status === 'obecny').length;
+            const absent = patientAttendances.filter(a => a.status === 'nieobecny').length;
+            const sick = patientAttendances.filter(a => a.status === 'chory').length;
+            const vacation = patientAttendances.filter(a => a.status === 'urlop').length;
+            attendanceStats = `Obecny: ${present}, Nieobecny: ${absent}, Chory: ${sick}, Urlop: ${vacation}`;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Karta pacjenta - ${patient.name}</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; margin: 2cm; }
+                        h1 { text-align: center; }
+                        .header { text-align: center; margin-bottom: 30pt; }
+                        .section { margin: 20pt 0; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>KARTA PACJENTA</h1>
+                        <p><strong>${companyData.name}</strong></p>
+                        <p>${companyData.address}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>DANE PACJENTA</h2>
+                        <p><strong>Imię i nazwisko:</strong> ${patient.name}</p>
+                        <p><strong>PESEL:</strong> ${patient.pesel || '-'}</p>
+                        <p><strong>Data urodzenia:</strong> ${formatDate(patient.birth)}</p>
+                        <p><strong>Adres:</strong> ${patient.address || '-'}</p>
+                        <p><strong>Pokój:</strong> ${patient.room || '-'}</p>
+                        <p><strong>Data przyjęcia:</strong> ${formatDate(patient.admission)}</p>
+                        <p><strong>Diagnoza:</strong> ${patient.diagnosis || '-'}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>HISTORIA TERAPII</h2>
+                        ${therapiesHtml || '<p>Brak terapii</p>'}
+                    </div>
+                    
+                    <div class="section">
+                        <h2>STATYSTYKI OBECNOŚCI</h2>
+                        <p>${attendanceStats}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function dischargePatient() {
+            const patient = patients.find(p => p.id === currentPatientId);
+            if (!patient) return;
+            
+            patient.status = 'wypisany';
+            patient.dischargeDate = document.getElementById('dischargeDate').value;
+            
+            const patientTherapies = therapies.filter(t => t.patientId === currentPatientId);
+            let therapiesHtml = '';
+            patientTherapies.forEach(t => {
+                therapiesHtml += `
+                    <p><strong>${formatDate(t.dateFrom)}-${formatDate(t.dateTo)} (${t.therapistName}):</strong> ${t.description}</p>
+                `;
+            });
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Karta wypisu - ${patient.name}</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; margin: 2cm; }
+                        h1 { text-align: center; }
+                        .header { text-align: center; margin-bottom: 30pt; }
+                        .section { margin: 20pt 0; }
+                        .signature { margin-top: 40pt; display: flex; justify-content: space-between; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>KARTA WYPISU</h1>
+                        <p><strong>${companyData.name}</strong></p>
+                        <p>${companyData.address}</p>
+                        <p>NIP: ${companyData.nip} | REGON: ${companyData.regon}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>DANE PACJENTA</h2>
+                        <p><strong>Imię i nazwisko:</strong> ${patient.name}</p>
+                        <p><strong>PESEL:</strong> ${patient.pesel || '-'}</p>
+                        <p><strong>Data przyjęcia:</strong> ${formatDate(patient.admission)}</p>
+                        <p><strong>Data wypisu:</strong> ${formatDate(patient.dischargeDate)}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>PRZEBIEG TERAPII</h2>
+                        ${therapiesHtml || '<p>Brak terapii</p>'}
+                    </div>
+                    
+                    <div class="section">
+                        <h2>PODSUMOWANIE</h2>
+                        <p>${document.getElementById('dischargeSummary').value || 'Brak danych'}</p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>ZALECENIA</h2>
+                        <p>${document.getElementById('dischargeRecommendations').value || 'Brak zaleceń'}</p>
+                    </div>
+                    
+                    <div class="signature">
+                        <div>.................................<br>Lekarz</div>
+                        <div>.................................<br>Fizjoterapeuta</div>
+                        <div>.................................<br>Kierownik</div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+            
+            saveAll();
+            closeModal('dischargeModal');
+            showView('patients');
+        }
+
+        // ==================== KOPIA ZAPASOWA ====================
+        function backup() {
+            const data = {
+                companyData: companyData,
+                users: users,
+                patients: patients,
+                therapies: therapies,
+                reports: reports,
+                attendances: attendances,
+                backupDate: new Date().toISOString()
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_placowka_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+            a.click();
+            
+            alert('Kopia zapasowa pobrana');
+        }
+
+        // ==================== START ====================
+        showView('login');
+        loadCompanyData();
+// W funkcji showPatients() - dodaję przycisk Usuń
+function showPatients() {
+    let html = '<tr><th>ID</th><th>Pacjent</th><th>PESEL</th><th>Pokój</th><th>Status</th><th>Akcje</th></tr>';
+    patients.forEach(p => {
+        html += `<tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.pesel || '-'}</td>
+            <td>${p.room || '-'}</td>
+            <td><span class="badge ${p.status === 'aktywny' ? 'badge-active' : 'badge-inactive'}">${p.status}</span></td>
+            <td>
+                <button class="btn" onclick="showPatient(${p.id})">Karta</button>
+                ${p.status === 'aktywny' ? `<button class="btn btn-warning" onclick="showDischargeModalForPatient(${p.id})">Wypisz</button>` : ''}
+                <button class="btn btn-danger" onclick="deletePatient(${p.id})">Usuń</button>
+            </td>
+        </tr>`;
+    });
+    document.getElementById('patientsTable').innerHTML = html;
+}
+
+// W funkcji filterPatients() - też dodaję przycisk Usuń
+function filterPatients() {
+    const search = document.getElementById('patientSearch').value.toLowerCase();
+    const status = document.getElementById('patientStatusFilter').value;
+    let html = '<tr><th>ID</th><th>Pacjent</th><th>PESEL</th><th>Pokój</th><th>Status</th><th>Akcje</th></tr>';
+    patients.forEach(p => {
+        if (status !== 'wszyscy' && p.status !== status) return;
+        if (search && !p.name.toLowerCase().includes(search) && !(p.pesel && p.pesel.includes(search))) return;
+        html += `<tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.pesel || '-'}</td>
+            <td>${p.room || '-'}</td>
+            <td><span class="badge ${p.status === 'aktywny' ? 'badge-active' : 'badge-inactive'}">${p.status}</span></td>
+            <td>
+                <button class="btn" onclick="showPatient(${p.id})">Karta</button>
+                ${p.status === 'aktywny' ? `<button class="btn btn-warning" onclick="showDischargeModalForPatient(${p.id})">Wypisz</button>` : ''}
+                <button class="btn btn-danger" onclick="deletePatient(${p.id})">Usuń</button>
+            </td>
+        </tr>`;
+    });
+    document.getElementById('patientsTable').innerHTML = html;
+}
+
+// Funkcja usuwająca pacjenta
+function deletePatient(id) {
+    // Znajdź pacjenta
+    const patient = patients.find(p => p.id === id);
+    if (!patient) return;
+    
+    // Potwierdzenie usunięcia
+    if (confirm(`Czy na pewno chcesz usunąć pacjenta ${patient.name}?\n\nUWAGA: Usunięcie spowoduje również usunięcie:\n- ${therapies.filter(t => t.patientId === id).length} terapii\n- ${attendances.filter(a => a.patientId === id).length} wpisów obecności`)) {
+        
+        // Usuń powiązane terapie
+        therapies = therapies.filter(t => t.patientId !== id);
+        
+        // Usuń powiązane obecności
+        attendances = attendances.filter(a => a.patientId !== id);
+        
+        // Usuń pacjenta
+        patients = patients.filter(p => p.id !== id);
+        
+        // Zapisz zmiany
+        saveAll();
+        
+        // Odśwież widok
+        if (document.getElementById('patientsView').classList.contains('hidden') === false) {
+            showPatients();
+        }
+        
+        // Jeśli byliśmy w karcie tego pacjenta, wróć do listy
+        if (currentPatientId === id) {
+            showView('patients');
+        }
+        
+        alert('Pacjent został usunięty');
+    }
+}
+    </script>
+</body>
+</html>
+
